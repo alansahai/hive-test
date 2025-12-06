@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="HIVE - Hub for Innovation & Entrepreneurship. Empowering students to ideate, prototype, and launch startups.">
+    <meta name="color-scheme" content="light dark">
+
+    <title>HIVE | Innovation Hub</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div id="loader">
+        <img src="/static/assets/hive_logo_name.png" alt="Loading...">
+    </div>
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <!-- <a href="#main-content" class="skip-link">Skip to main content</a> -->
+
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo" aria-label="HIVE Home">
+                <img src="/static/assets/hive_logo_name.png" alt="HIVE Logo">
+            </a>
+
+            <nav>
+                <button class="hamburger" aria-label="Open menu" aria-expanded="false">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+                <ul class="nav-menu">
+                    <li><a href="#home" class="nav-link">Home</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#programs" class="nav-link">Programs</a></li>
+                    <li><a href="#focus" class="nav-link">Focus Areas</a></li>
+                    <li><a href="#events" class="nav-link">Events</a></li>
+                    <li><a href="#achievements" class="nav-link">Achievements</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                    <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" style="padding-top: var(--header-height);">
+        <section id="home" class="hero section">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <span class="badge fade-in">Innovation Hub</span>
+                    <h1 class="hero-title fade-in">Hub for Innovation & <br> Entrepreneurship</h1>
+                    <p class="hero-subtitle fade-in">Empowering student-driven innovation through ideation, prototyping,
+                        mentoring, and startup creation.</p>
+                    <div class="hero-btns fade-in">
+                        <a href="#programs" class="btn btn-primary">Explore Programs</a>
+                        <a href="#about" class="btn btn-secondary">Learn More</a>
+                    </div>
+                </div>
+                <div class="hero-image fade-in">
+                    <img src="/static/assets/hive_logo.png" alt="HIVE Hero Logo" class="floating-logo">
+                </div>
+            </div>
+            <div class="hero-shape"></div>
+        </section>
+
+        <section id="about" class="about section">
+            <div class="container about-grid">
+                <div class="about-text fade-in-up">
+                    <h2 class="section-title">What is HIVE?</h2>
+                    <p>HIVE, the Hub for Innovation & Entrepreneurship, is the beating heart of campus innovation. We
+                        bridge the gap between theoretical knowledge and real-world application.</p>
+                    <p>We provide a vibrant ecosystem where students can brainstorm ideas, build prototypes, receive
+                        industry mentorship, and launch their own startups. Our mission is to cultivate a culture of
+                        problem-solving and entrepreneurship.</p>
+                    <ul class="check-list">
+                        <li><i class="ph ph-check-circle"></i> Innovation Culture</li>
+                        <li><i class="ph ph-check-circle"></i> Entrepreneurship Guidance</li>
+                        <li><i class="ph ph-check-circle"></i> Rapid Prototyping Support</li>
+                    </ul>
+                </div>
+                <div class="about-image fade-in-up">
+                    <div class="img-placeholder">
+                        <i class="ph ph-lightbulb-filament"></i>
+                        <span>Innovation Workspace</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="programs" class="programs section bg-light">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Our Programs</h2>
+                    <p>Structured pathways to take you from idea to execution.</p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="card program-card fade-in-up">
+                        <div class="icon-box"><i class="ph ph-rocket-launch"></i></div>
+                        <h3>Startup Bootcamp</h3>
+                        <p>Intensive training sessions to help you understand the basics of starting a business.</p>
+                    </div>
+                    <div class="card program-card fade-in-up">
+                        <div class="icon-box"><i class="ph ph-trophy"></i></div>
+                        <h3>Innovation Challenge</h3>
+                        <p>Compete with the best minds to solve real-world problems and win funding.</p>
+                    </div>
+                    <div class="card program-card fade-in-up">
+                        <div class="icon-box"><i class="ph ph-gear"></i></div>
+                        <h3>Prototype Dev</h3>
+                        <p>Technical and financial support to turn your paper concepts into working models.</p>
+                    </div>
+                    <div class="card program-card fade-in-up">
+                        <div class="icon-box"><i class="ph ph-users-three"></i></div>
+                        <h3>Industry Mentorship</h3>
+                        <p>One-on-one guidance from industry veterans and successful entrepreneurs.</p>
+                    </div>
+                    <div class="card program-card fade-in-up">
+                        <div class="icon-box"><i class="ph ph-presentation-chart"></i></div>
+                        <h3>Pre-Incubation</h3>
+                        <p>A safe space to refine your business model before hitting the market.</p>
+                    </div>
+                    <div class="card program-card fade-in-up">
+                        <div class="icon-box"><i class="ph ph-graduation-cap"></i></div>
+                        <h3>Skill Workshops</h3>
+                        <p>Hands-on sessions on Design Thinking, IPR, and Pitching.</p>
+                    </div>
+                </div>
+                <div class="text-center" style="margin-top: 3rem;">
+                    <a href="#" class="btn btn-secondary">View More Programs</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="focus" class="focus section">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Focus Technologies</h2>
+                    <p>Driving innovation through cutting-edge tech.</p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>AI & Machine Learning</h3>
+                            <p>Deep Learning, NLP, Computer Vision</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>Internet of Things</h3>
+                            <p>Smart Sensors, Connected Devices</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>Robotics</h3>
+                            <p>Automation, Drones, Humanoids</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>AR / VR</h3>
+                            <p>Immersive Experiences, Metaverse</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>Blockchain</h3>
+                            <p>DeFi, Smart Contracts, Web3</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>Cloud Computing</h3>
+                            <p>Scalable Infrastructure, DevOps</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center" style="margin-top: 3rem;">
+                    <a href="#" class="btn btn-secondary">View More Technologies</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="sectors" class="sectors section bg-light">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Focus Sectors</h2>
+                    <p>Solving problems where it matters most.</p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>AgriTech</h3>
+                            <p>Smart Farming, Supply Chain</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>HealthTech</h3>
+                            <p>Telemedicine, Wearables, AI Diagnostics</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>EduTech</h3>
+                            <p>Personalized Learning, Gamification</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>FinTech</h3>
+                            <p>Digital Payments, InsurTech</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>CleanTech</h3>
+                            <p>Renewable Energy, Sustainability</p>
+                        </div>
+                    </div>
+                    <div class="lab-card fade-in-up">
+                        <div class="lab-content">
+                            <h3>Smart Cities</h3>
+                            <p>Urban Mobility, Infrastructure</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center" style="margin-top: 3rem;">
+                    <a href="#" class="btn btn-secondary">View More Sectors</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="achievements section bg-dark">
+            <div class="container">
+                <div class="grid-4 stats-grid">
+                    <div class="stat-item fade-in-up">
+                        <h2 class="counter" data-target="25">0</h2>
+                        <p>Startups Incubated</p>
+                    </div>
+                    <div class="stat-item fade-in-up">
+                        <h2 class="counter" data-target="12">0</h2>
+                        <p>Patents Filed</p>
+                    </div>
+                    <div class="stat-item fade-in-up">
+                        <h2 class="counter" data-target="50">0</h2>
+                        <p>Awards Won</p>
+                    </div>
+                    <div class="stat-item fade-in-up">
+                        <h2 class="counter" data-target="150">0</h2>
+                        <p>Active Mentors</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="events" class="section bg-light">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Annual Activity Reports</h2>
+                    <p class="text-muted">Explore our journey through the academic years.</p>
+                </div>
+
+                <style>
+                    .report-card {
+                        background: white;
+                        border: 1px solid #eee;
+                        border-radius: 16px;
+                        padding: 2rem;
+                        transition: all 0.3s ease;
+                        position: relative;
+                        overflow: hidden;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: space-between;
+                        height: 100%;
+                        cursor: pointer;
+                        text-decoration: none;
+                        color: inherit;
+                    }
+
+                    .report-card:hover {
+                        transform: translateY(-8px);
+                        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+                        border-color: var(--color-accent);
+                    }
+
+                    .report-card::before {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        right: 0;
+                        width: 100px;
+                        height: 100px;
+                        background: linear-gradient(135deg, transparent 50%, rgba(255, 215, 0, 0.1) 50%);
+                        border-radius: 0 16px 0 100px;
+                    }
+
+                    .report-year {
+                        font-size: 2.5rem;
+                        font-family: var(--font-heading);
+                        color: var(--color-primary);
+                        line-height: 1;
+                        margin-bottom: 0.5rem;
+                    }
+
+                    .report-badge {
+                        display: inline-block;
+                        background: var(--color-accent);
+                        color: var(--color-primary);
+                        padding: 0.25rem 0.75rem;
+                        border-radius: 50px;
+                        font-weight: 600;
+                        font-size: 0.8rem;
+                        margin-bottom: 1rem;
+                    }
+
+                    .report-link {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 0.5rem;
+                        color: var(--color-primary);
+                        font-weight: 600;
+                        margin-top: 2rem;
+                        transition: gap 0.2s;
+                    }
+
+                    .report-card:hover .report-link {
+                        gap: 1rem;
+                        color: #d4af37;
+                    }
+                </style>
+
+                <div class="grid-2">
+                    <a href="events.html#IIC-7.0-2024-25" class="report-card">
+                        <div>
+                            <span class="report-badge" style="background:#e0e0e0; color:#555">Completed</span>
+                            <div class="report-year">IIC 7.0</div>
+                            <p class="text-muted">Academic Year 2024-25</p>
+                            <p>Ongoing workshops, hackathons, and innovation drives focusing on AI & Sustainability.</p>
+                        </div>
+                        <div class="report-link">
+                            View 7.0 Report <i class="ph ph-arrow-right"></i>
+                        </div>
+                    </a>
+
+                    <a href="events.html#IIC-6.0-2023-24" class="report-card">
+                        <div>
+                            <span class="report-badge" style="background:#e0e0e0; color:#555">Completed</span>
+                            <div class="report-year">IIC 6.0</div>
+                            <p class="text-muted">Academic Year 2023-24</p>
+                            <p>A milestone year featuring major patent filings and the establishment of the startup
+                                cell.</p>
+                        </div>
+                        <div class="report-link">
+                            View 6.0 Report <i class="ph ph-arrow-right"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section bg-light" id="achievements">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Recent Achievements</h2>
+                    <p>Celebrating the success of our Students and Faculty.</p>
+                </div>
+
+                <div class="grid-3" id="achievements-container">
+                    <!-- Achievements will be loaded dynamically -->
+                    <div class="card fade-in-up">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div class="icon-box" style="margin-bottom: 0;"><i class="ph ph-trophy"></i></div>
+                            <span class="badge badge-approved">National Win</span>
+                        </div>
+                        <h3>Smart India Hackathon</h3>
+                        <p><strong>Team Byte Busters</strong> secured 1st place for their AI-based agriculture solution.
+                        </p>
+                    </div>
+
+                    <div class="card fade-in-up">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div class="icon-box" style="margin-bottom: 0;"><i class="ph ph-scroll"></i></div>
+                            <span class="badge badge-approved">Publication</span>
+                        </div>
+                        <h3>IEEE Research Paper</h3>
+                        <p><strong>Dr. Alan Grant</strong> published a breakthrough paper on Cloud Computing security.
+                        </p>
+                    </div>
+
+                    <div class="card fade-in-up">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div class="icon-box" style="margin-bottom: 0;"><i class="ph ph-lightbulb"></i></div>
+                            <span class="badge badge-approved">Best Idea</span>
+                        </div>
+                        <h3>Startup Weekend</h3>
+                        <p><strong>Team Innovators</strong> won the "Best Business Model" award for their EduTech
+                            concept.</p>
+                    </div>
+                </div>
+
+                <div class="text-center" style="margin-top: 3rem;">
+                    <a href="achievements.html" class="btn btn-secondary">View All Achievements</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact section">
+            <div class="container">
+                <div class="contact-wrapper">
+                    <div class="contact-info fade-in-up">
+                        <h2 class="section-title">Get In Touch</h2>
+                        <p>Have an idea? Need mentorship? Visit us.</p>
+
+                        <div class="info-item">
+                            <i class="ph ph-map-pin"></i>
+                            <div>
+                                <h4>Location</h4>
+                                <p>Sri Ramakrishna Institute of Technology,<br>Perur Chettipalayam,<br>Coimbatore -
+                                    641010.</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="ph ph-envelope"></i>
+                            <div>
+                                <h4>Email</h4>
+                                <p>hive@sritcbe.ac.in</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="ph ph-clock"></i>
+                            <div>
+                                <h4>Office Hours</h4>
+                                <p>Mon - Fri: 9:00 AM - 5:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-wrapper fade-in-up">
+                        <form class="contact-form" id="contact-form">
+                            <div class="form-group">
+                                <label for="name">Name</label>
+                                <input type="text" id="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="message">Message</label>
+                                <textarea id="message" rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary full-width">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer section bg-dark">
+        <div class="container">
+            <div class="grid-3" style="margin-bottom: 2rem;">
+                <div class="footer-brand">
+                    <img src="/static/assets/hive_logo.png" alt="HIVE Logo" style="height: 50px; margin-bottom: 1rem;">
+                    <h3>HIVE.</h3>
+                    <p style="opacity: 0.8;">Fostering innovation and entrepreneurship for the future.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#programs">Programs</a></li>
+                        <li><a href="#achievements">Wall of Fame</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="achievements.html">All Achievements</a></li>
+                    </ul>
+                </div>
+                <div class="footer-social">
+                    <h4>Connect</h4>
+                    <div style="display: flex; gap: 1rem; font-size: 1.5rem;">
+                        <a href="#" aria-label="LinkedIn"><i class="ph ph-linkedin-logo"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom text-center"
+                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                <p>&copy; 2025 HIVE Innovation Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events | HIVE</title>
+    <link
+        href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .version-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            overflow-x: auto;
+        }
+
+        .version-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--color-light-gray);
+        }
+
+        .version-title {
+            font-size: 1.5rem;
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+
+        /* TABLE STYLES */
+        .events-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .events-table th,
+        .events-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        .events-table th {
+            font-weight: 600;
+            color: var(--color-primary);
+            background-color: #f9f9f9;
+            white-space: nowrap;
+        }
+
+        .events-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 20000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 2% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 95%;
+            max-width: 800px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .detail-value {
+            color: #111;
+            word-break: break-word;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loader"><img src="/static/assets/hive_logo_name.png" alt="Loading..."></div>
+
+    <header class="header">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="/static/assets/hive_logo_name.png" alt="HIVE"></a>
+            <nav>
+                <button class="hamburger"><span class="bar"></span></button>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="events.html" class="nav-link active">Events</a></li>
+                    <li><a href="achievements.html" class="nav-link">Achievements</a></li>
+                    <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section bg-light">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h1>IIC Activity Report</h1>
+                <p>Comprehensive list of activities across academic years</p>
+            </div>
+
+            <div class="filter-bar" style="max-width: 600px; margin: 0 auto 2rem auto;">
+                <div class="search-box w-100">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="event-search" placeholder="Search any activity..."
+                        onkeyup="filterAllTables()">
+                </div>
+            </div>
+
+            {% if grouped_events %}
+            {% for version_name, events in grouped_events.items() %}
+            <div class="version-section"
+                id="{{ version_name | replace(' ', '-') | replace('(', '') | replace(')', '') }}">
+                <div class="version-header">
+                    <span class="version-title">{{ version_name }}</span>
+                    <span class="badge badge-secondary">{{ events|length }} Activities</span>
+                </div>
+
+                {% if events %}
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Date</th>
+                            <th style="width: 40%;">Activity Name</th>
+                            <th style="width: 15%;">Category</th>
+                            <th style="width: 15%;">Photo</th>
+                            <th style="width: 15%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr class="event-row">
+                            <td style="white-space: nowrap;">{{ event.start_date }}</td>
+
+                            <td class="event-title-cell"><strong>{{ event.title }}</strong></td>
+
+                            <td><span class="badge badge-secondary" style="font-size: 0.8rem;">{{ event.category
+                                    }}</span></td>
+
+                            <td>
+                                {% if event.raw_link %}
+                                <a href="{{ event.raw_link }}" target="_blank" class="btn btn-sm btn-outline"
+                                    style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                                    <i class="ph ph-image"></i> View Photo
+                                </a>
+                                {% else %}
+                                <span class="text-muted small" style="opacity: 0.5;">No Photo</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <button class="btn btn-sm btn-primary" onclick="openEventModal('{{ event.id }}')"
+                                    style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                    View Details
+                                </button>
+                            </td>
+                        </tr>
+
+                        <div id="modal-{{ event.id }}" class="modal">
+                            <div class="modal-content">
+                                <span class="close" onclick="closeEventModal('{{ event.id }}')"
+                                    style="cursor:pointer; float:right; font-size:2rem; line-height:0.5;">&times;</span>
+
+                                <h2 class="mb-2" style="padding-right: 2rem;">{{ event.title }}</h2>
+                                <span class="badge badge-primary mb-4">{{ version_name }}</span>
+
+                                <div class="modal-body">
+                                    {% for key, value in event.details.items() %}
+                                    <div class="detail-grid">
+                                        <div class="detail-label">{{ key }}</div>
+                                        <div class="detail-value">
+                                            {% if 'http' in value|string %}
+                                            <a href="{{ value }}" target="_blank" class="text-link">Open Link</a>
+                                            {% else %}
+                                            {{ value }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="text-center mt-4">
+                                    <button class="btn btn-primary"
+                                        onclick="closeEventModal('{{ event.id }}')">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-center text-muted p-4">No data found for this academic year.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center p-5">
+                <h3>Unable to load data</h3>
+                <p>Please check your connection or credentials.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </main>
+
+    <script src="/static/js/script.js"></script>
+    <script>
+        // Modal Logic
+        function openEventModal(id) {
+            const modal = document.getElementById('modal-' + id);
+            if (modal) {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+        function closeEventModal(id) {
+            const modal = document.getElementById('modal-' + id);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Search Filter (Across All Tables)
+        function filterAllTables() {
+            const input = document.getElementById("event-search");
+            const filter = input.value.toUpperCase();
+            const rows = document.querySelectorAll(".event-row");
+
+            rows.forEach(row => {
+                const titleCell = row.querySelector(".event-title-cell");
+                if (titleCell) {
+                    const txtValue = titleCell.textContent || titleCell.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

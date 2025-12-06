@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Admin Panel - HIVE Innovation Hub">
+    <title>Admin Panel | HIVE Innovation Hub</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        .admin-sidebar {
+            width: 250px;
+            background: var(--color-white);
+            border-right: 1px solid #eee;
+            padding: 2rem 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: var(--color-text);
+            transition: var(--transition);
+            font-weight: 500;
+            gap: 0.75rem;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: var(--color-light-gray);
+            color: var(--color-primary);
+            border-left: 3px solid var(--color-accent);
+        }
+
+        .sidebar-nav a.active {
+            background-color: rgba(255, 215, 0, 0.1);
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid #eee;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--color-accent);
+        }
+
+        .section-title {
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .approval-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            background: white;
+            transition: var(--transition);
+        }
+
+        .approval-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .approval-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--color-light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .approval-info {
+            flex: 1;
+        }
+
+        .approval-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .approval-meta {
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+        }
+
+        .approval-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-approve {
+            background-color: var(--color-success);
+            color: white;
+        }
+
+        .btn-reject {
+            background-color: var(--color-danger);
+            color: white;
+        }
+
+        .manage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .manage-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid #eee;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .manage-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .manage-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--color-primary);
+        }
+
+        .notification-badge {
+            background-color: var(--color-danger);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        .loading-dashboard {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner-large {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--color-accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .admin-layout {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+
+            .sidebar-nav {
+                display: flex;
+                overflow-x: auto;
+                padding-bottom: 1rem;
+            }
+
+            .sidebar-nav li {
+                flex-shrink: 0;
+            }
+
+            .sidebar-nav a {
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-page">
+    <div id="loader">
+        <img src="/static/assets/hive_logo_name.png" alt="Loading...">
+    </div>
+
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo" aria-label="HIVE Home">
+                <img src="/static/assets/hive_logo_name.png" alt="HIVE Logo">
+            </a>
+
+            <nav>
+                <button class="hamburger" aria-label="Open menu" aria-expanded="false">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="events.html" class="nav-link">Events</a></li>
+                    <li><a href="achievements.html" class="nav-link">Achievements</a></li>
+                    <li><a href="admin_dashboard.html" class="btn btn-primary">Admin Panel</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#dashboard" class="active" onclick="switchSection('dashboard')"><i
+                                class="ph ph-house"></i> Dashboard</a></li>
+                    <li><a href="#approvals" onclick="switchSection('approvals')"><i class="ph ph-check-circle"></i>
+                            Approvals <span class="notification-badge" id="pending-count">12</span></a></li>
+                    <li><a href="#events" onclick="switchSection('events')"><i class="ph ph-calendar"></i> Events</a>
+                    </li>
+                    <li><a href="#users" onclick="switchSection('users')"><i class="ph ph-users"></i> Users</a></li>
+                    <li><a href="#reports" onclick="switchSection('reports')"><i class="ph ph-chart-line"></i>
+                            Reports</a></li>
+                    <li><a href="#settings" onclick="switchSection('settings')"><i class="ph ph-gear"></i> Settings</a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-content">
+            <!-- Loading State -->
+            <div id="dashboard-loading" class="loading-dashboard">
+                <div class="loading-spinner-large"></div>
+                <p>Loading admin dashboard...</p>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard-section">
+                <div class="dashboard-header">
+                    <div>
+                        <h1>Admin Dashboard</h1>
+                        <p>Welcome back, Administrator</p>
+                    </div>
+                    <div class="text-right">
+                        <p>Last login: Today, 09:30 AM</p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-value" id="pending-approvals">12</div>
+                        <div class="stat-label">Pending Approvals</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-students">150</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-patents">25</div>
+                        <div class="stat-label">Total Patents</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-events">42</div>
+                        <div class="stat-label">Total Events</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <h2 class="section-title">Quick Actions</h2>
+                <div class="quick-actions">
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <i class="ph ph-calendar-plus"></i>
+                        </div>
+                        <h3>Add New Event</h3>
+                        <p>Create and schedule new events</p>
+                        <button class="btn btn-primary btn-sm mt-2" onclick="openModal('add-event')">Create
+                            Event</button>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <i class="ph ph-user-plus"></i>
+                        </div>
+                        <h3>Add Faculty</h3>
+                        <p>Create new faculty accounts</p>
+                        <button class="btn btn-primary btn-sm mt-2" onclick="openModal('add-faculty')">Add
+                            Faculty</button>
+                    </div>
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <i class="ph ph-lightbulb"></i>
+                        </div>
+                        <h3>New Patent</h3>
+                        <p>Register a new patent</p>
+                        <button class="btn btn-primary btn-sm mt-2" onclick="openModal('add-patent')">Add
+                            Patent</button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <h2 class="section-title">Recent Activity</h2>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Item</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Prof. Vimal</td>
+                                <td>Added Event</td>
+                                <td>AI Workshop</td>
+                                <td>2 hours ago</td>
+                            </tr>
+                            <tr>
+                                <td>Aaron (CSE)</td>
+                                <td>Submitted Achievement</td>
+                                <td>Hackathon Win</td>
+                                <td>5 hours ago</td>
+                            </tr>
+                            <tr>
+                                <td>Admin</td>
+                                <td>Approved</td>
+                                <td>Research Paper</td>
+                                <td>Yesterday</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Approvals Section -->
+            <div id="approvals-section" class="d-none">
+                <div class="dashboard-header">
+                    <div>
+                        <h1>Pending Approvals</h1>
+                        <p>Review and approve submissions</p>
+                    </div>
+                    <div>
+                        <select id="approval-filter"
+                            style="padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd;">
+                            <option>All Types</option>
+                            <option>Student Achievements</option>
+                            <option>Faculty Achievements</option>
+                            <option>Events</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="pending-approvals-list">
+                    <!-- Pending approvals will be loaded here -->
+                    <div class="approval-item">
+                        <div class="approval-avatar">
+                            <i class="ph ph-user"></i>
+                        </div>
+                        <div class="approval-info">
+                            <div class="approval-title">Aaron (III CSE) - Hackathon Runner Up</div>
+                            <div class="approval-meta">Submitted: 2 hours ago • <a href="#"
+                                    style="color: var(--color-primary);">View Cert.pdf</a></div>
+                        </div>
+                        <div class="approval-actions">
+                            <button class="btn btn-approve btn-sm" onclick="approveItem('ACH001')">Approve</button>
+                            <button class="btn btn-reject btn-sm" onclick="rejectItem('ACH001')">Reject</button>
+                        </div>
+                    </div>
+                    <div class="approval-item">
+                        <div class="approval-avatar">
+                            <i class="ph ph-graduation-cap"></i>
+                        </div>
+                        <div class="approval-info">
+                            <div class="approval-title">Priya (II ECE) - Research Paper Publication</div>
+                            <div class="approval-meta">Submitted: 5 hours ago • <a href="#"
+                                    style="color: var(--color-primary);">View Paper.pdf</a></div>
+                        </div>
+                        <div class="approval-actions">
+                            <button class="btn btn-approve btn-sm" onclick="approveItem('ACH002')">Approve</button>
+                            <button class="btn btn-reject btn-sm" onclick="rejectItem('ACH002')">Reject</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Content Section -->
+            <div id="manage-section" class="d-none">
+                <div class="dashboard-header">
+                    <div>
+                        <h1>Manage Content</h1>
+                        <p>Update website content and settings</p>
+                    </div>
+                </div>
+
+                <div class="manage-grid">
+                    <div class="manage-card">
+                        <div class="manage-icon">
+                            <i class="ph ph-calendar"></i>
+                        </div>
+                        <h3>Events</h3>
+                        <p>Add, edit, or remove events</p>
+                        <button class="btn btn-outline btn-sm mt-2" onclick="switchSection('events')">Manage
+                            Events</button>
+                    </div>
+                    <div class="manage-card">
+                        <div class="manage-icon">
+                            <i class="ph ph-rocket-launch"></i>
+                        </div>
+                        <h3>Programs</h3>
+                        <p>Update program information</p>
+                        <button class="btn btn-outline btn-sm mt-2" onclick="openModal('manage-programs')">Manage
+                            Programs</button>
+                    </div>
+                    <div class="manage-card">
+                        <div class="manage-icon">
+                            <i class="ph ph-users"></i>
+                        </div>
+                        <h3>Users</h3>
+                        <p>Manage student and faculty accounts</p>
+                        <button class="btn btn-outline btn-sm mt-2" onclick="switchSection('users')">Manage
+                            Users</button>
+                    </div>
+                    <div class="manage-card">
+                        <div class="manage-icon">
+                            <i class="ph ph-lightbulb"></i>
+                        </div>
+                        <h3>Patents</h3>
+                        <p>Manage patent records</p>
+                        <button class="btn btn-outline btn-sm mt-2" onclick="openModal('manage-patents')">Manage
+                            Patents</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="add-event-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-event')">&times;</span>
+            <h2>Add New Event</h2>
+            <form id="event-form">
+                <div class="form-group">
+                    <label for="event-name">Event Name</label>
+                    <input type="text" id="event-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="event-date">Date</label>
+                    <input type="date" id="event-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="event-type">Type</label>
+                    <select id="event-type" required>
+                        <option value="">Select Type</option>
+                        <option value="workshop">Workshop</option>
+                        <option value="hackathon">Hackathon</option>
+                        <option value="seminar">Seminar</option>
+                        <option value="competition">Competition</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="event-description">Description</label>
+                    <textarea id="event-description" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Event</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer section bg-dark">
+        <div class="container">
+            <div class="grid-3" style="margin-bottom: 2rem;">
+                <div class="footer-brand">
+                    <img src="/static/assets/hive_logo.png" alt="HIVE Logo" style="height: 50px; margin-bottom: 1rem;">
+                    <h3>HIVE.</h3>
+                    <p style="opacity: 0.8;">Fostering innovation and entrepreneurship for the future.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="achievements.html">Achievements</a></li>
+                        <li><a href="admin_dashboard.html">Admin Panel</a></li>
+                    </ul>
+                </div>
+                <div class="footer-social">
+                    <h4>Connect</h4>
+                    <div style="display: flex; gap: 1rem; font-size: 1.5rem;">
+                        <a href="#" aria-label="LinkedIn"><i class="ph ph-linkedin-logo"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom text-center"
+                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                <p>&copy; 2025 HIVE Innovation Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+    <script>
+        // Dashboard data (will be populated from Google Sheets)
+        let dashboardData = {};
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function () {
+            loadDashboardData();
+            setupEventListeners();
+        });
+
+        // Load dashboard data from Google Sheets (simulated)
+        function loadDashboardData() {
+            // Show loading state
+            document.getElementById('dashboard-loading').style.display = 'block';
+
+            // Simulate API call to Google Sheets
+            setTimeout(() => {
+                // Mock data - replace with actual Google Sheets API call
+                dashboardData = {
+                    stats: {
+                        pendingApprovals: 12,
+                        totalStudents: 150,
+                        totalPatents: 25,
+                        totalEvents: 42
+                    },
+                    pendingApprovals: [
+                        {
+                            id: 'ACH001',
+                            type: 'student_achievement',
+                            user: 'Aaron (III CSE)',
+                            title: 'Hackathon Runner Up',
+                            proof: 'Cert.pdf',
+                            submitted: '2 hours ago'
+                        },
+                        {
+                            id: 'ACH002',
+                            type: 'student_achievement',
+                            user: 'Priya (II ECE)',
+                            title: 'Research Paper Publication',
+                            proof: 'Paper.pdf',
+                            submitted: '5 hours ago'
+                        }
+                    ]
+                };
+
+                // Hide loading state
+                document.getElementById('dashboard-loading').style.display = 'none';
+
+                // Display dashboard data
+                displayDashboardData();
+            }, 1500);
+        }
+
+        // Display dashboard data
+        function displayDashboardData() {
+            // Update stats
+            document.getElementById('pending-approvals').textContent = dashboardData.stats.pendingApprovals;
+            document.getElementById('total-students').textContent = dashboardData.stats.totalStudents;
+            document.getElementById('total-patents').textContent = dashboardData.stats.totalPatents;
+            document.getElementById('total-events').textContent = dashboardData.stats.totalEvents;
+
+            // Update notification badges
+            document.getElementById('pending-count').textContent = dashboardData.stats.pendingApprovals;
+        }
+
+        // Switch between sections
+        function switchSection(section) {
+            // Hide all sections
+            document.getElementById('dashboard-section').classList.add('d-none');
+            document.getElementById('approvals-section').classList.add('d-none');
+            document.getElementById('manage-section').classList.add('d-none');
+
+            // Show selected section
+            switch (section) {
+                case 'dashboard':
+                    document.getElementById('dashboard-section').classList.remove('d-none');
+                    break;
+                case 'approvals':
+                    document.getElementById('approvals-section').classList.remove('d-none');
+                    break;
+                case 'events':
+                case 'users':
+                case 'reports':
+                case 'settings':
+                    document.getElementById('manage-section').classList.remove('d-none');
+                    break;
+            }
+
+            // Update active sidebar item
+            document.querySelectorAll('.sidebar-nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Open modal
+        function openModal(modalId) {
+            document.getElementById(modalId + '-modal').style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId + '-modal').style.display = 'none';
+        }
+
+        // Approve item
+        function approveItem(id) {
+            if (confirm('Are you sure you want to approve this item?')) {
+                // Simulate approval process
+                alert('Item approved successfully!');
+                // Remove item from list (in real implementation, update Google Sheet)
+                event.target.closest('.approval-item').remove();
+            }
+        }
+
+        // Reject item
+        function rejectItem(id) {
+            if (confirm('Are you sure you want to reject this item?')) {
+                // Simulate rejection process
+                alert('Item rejected!');
+                // Remove item from list (in real implementation, update Google Sheet)
+                event.target.closest('.approval-item').remove();
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Close modals when clicking outside
+            window.addEventListener('click', function (event) {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+
+            // Close modals with Escape key
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                }
+            });
+
+            // Event form submission
+            const eventForm = document.getElementById('event-form');
+            if (eventForm) {
+                eventForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    alert('Event created successfully!');
+                    eventForm.reset();
+                    closeModal('add-event');
+                });
+            }
+        }
+
+        // Initialize first section
+        document.addEventListener('DOMContentLoaded', function () {
+            switchSection('dashboard');
+        });
+    </script>
+</body>
+
+</html>

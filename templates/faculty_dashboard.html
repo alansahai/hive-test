@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Faculty Dashboard - HIVE Innovation Hub">
+    <title>Faculty Dashboard | HIVE Innovation Hub</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .dashboard-layout {
+            display: flex;
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        .profile-sidebar {
+            width: 300px;
+            background: var(--color-white);
+            border-right: 1px solid #eee;
+            padding: 2rem;
+            flex-shrink: 0;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--color-light-gray);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--color-text-light);
+            border: 3px solid var(--color-accent);
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-role {
+            color: var(--color-text-light);
+            margin-bottom: 1rem;
+        }
+
+        .profile-stats {
+            background: var(--color-light-gray);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid #eee;
+            transition: var(--transition);
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--color-accent);
+        }
+
+        .form-section {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--color-accent);
+            background-color: rgba(255, 215, 0, 0.05);
+        }
+
+        .file-upload-icon {
+            font-size: 3rem;
+            color: var(--color-text-light);
+            margin-bottom: 1rem;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        .loading-submit {
+            display: none;
+        }
+
+        .success-message {
+            display: none;
+            padding: 1rem;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: var(--border-radius);
+            color: #155724;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .profile-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loader">
+        <img src="/static/assets/hive_logo_name.png" alt="Loading...">
+    </div>
+
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo" aria-label="HIVE Home">
+                <img src="/static/assets/hive_logo_name.png" alt="HIVE Logo">
+            </a>
+
+            <nav>
+                <button class="hamburger" aria-label="Open menu" aria-expanded="false">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="events.html" class="nav-link">Events</a></li>
+                    <li><a href="achievements.html" class="nav-link">Achievements</a></li>
+                    <li><a href="faculty_dashboard.html" class="btn btn-primary">Dashboard</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <!-- Profile Sidebar -->
+        <aside class="profile-sidebar">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="ph ph-graduation-cap"></i>
+                </div>
+                <div class="profile-name">Prof. Vimal Raj</div>
+                <div class="profile-role">Faculty Coordinator | CSE</div>
+                <button class="btn btn-outline btn-sm">Update Profile</button>
+            </div>
+
+            <div class="profile-stats">
+                <h3>Your Stats</h3>
+                <div class="stat-item">
+                    <span>Managed Events</span>
+                    <span id="managed-events">5</span>
+                </div>
+                <div class="stat-item">
+                    <span>Patents Filed</span>
+                    <span id="patents-filed">3</span>
+                </div>
+                <div class="stat-item">
+                    <span>Personal Achievements</span>
+                    <span id="personal-achievements">8</span>
+                </div>
+                <div class="stat-item">
+                    <span>Students Guided</span>
+                    <span>24</span>
+                </div>
+            </div>
+
+            <div>
+                <h3>Quick Links</h3>
+                <ul class="sidebar-nav">
+                    <li><a href="#events" onclick="showForm('event')"><i class="ph ph-calendar-plus"></i> Add Event</a>
+                    </li>
+                    <li><a href="#patents" onclick="showForm('patent')"><i class="ph ph-lightbulb"></i> Add Patent</a>
+                    </li>
+                    <li><a href="#achievements" onclick="showForm('achievement')"><i class="ph ph-trophy"></i> Add
+                            Achievement</a></li>
+                    <li><a href="#managed" onclick="hideAllForms()"><i class="ph ph-calendar"></i> Managed Events</a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <div class="dashboard-header">
+                <div>
+                    <h1>Faculty Dashboard</h1>
+                    <p>Welcome back, Prof. Vimal!</p>
+                </div>
+                <div class="text-right">
+                    <p>Last login: Today, 09:45 AM</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="showForm('event')">
+                    <div class="action-icon">
+                        <i class="ph ph-calendar-plus"></i>
+                    </div>
+                    <h3>Add Event</h3>
+                    <p>Upload details about new Workshops or Seminars</p>
+                </div>
+                <div class="action-card" onclick="showForm('patent')">
+                    <div class="action-icon">
+                        <i class="ph ph-lightbulb"></i>
+                    </div>
+                    <h3>Add Patent</h3>
+                    <p>File a new patent entry for the college records</p>
+                </div>
+                <div class="action-card" onclick="showForm('achievement')">
+                    <div class="action-icon">
+                        <i class="ph ph-trophy"></i>
+                    </div>
+                    <h3>My Achievement</h3>
+                    <p>Upload personal awards or research papers</p>
+                </div>
+            </div>
+
+            <!-- Add Event Form -->
+            <div id="event-form" class="form-section">
+                <h2>📅 Add New Event</h2>
+                <form id="new-event-form">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label for="event-name">Event Name *</label>
+                                <input type="text" id="event-name" placeholder="e.g. Intro to Robotics Workshop"
+                                    required>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="event-start-date">Start Date *</label>
+                                    <input type="date" id="event-start-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="event-end-date">End Date</label>
+                                    <input type="date" id="event-end-date">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="event-type">Event Type *</label>
+                                <select id="event-type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="workshop">Workshop</option>
+                                    <option value="seminar">Seminar</option>
+                                    <option value="hackathon">Hackathon</option>
+                                    <option value="competition">Competition</option>
+                                    <option value="conference">Conference</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="event-location">Location</label>
+                                <input type="text" id="event-location" placeholder="e.g. Seminar Hall A">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="form-group">
+                                <label for="event-description">Description *</label>
+                                <textarea id="event-description" rows="4" placeholder="Describe the event in detail..."
+                                    required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="event-objective">Objective</label>
+                                <textarea id="event-objective" rows="2"
+                                    placeholder="What is the purpose of this event?"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Event Photos</label>
+                                <div class="file-upload-area" id="event-photo-area">
+                                    <div class="file-upload-icon">
+                                        <i class="ph ph-image"></i>
+                                    </div>
+                                    <p>Upload event photos (optional)</p>
+                                    <p class="text-muted" style="font-size: 0.9rem;">JPG, PNG (Max 5MB each)</p>
+                                    <input type="file" id="event-photos" accept=".jpg,.jpeg,.png" multiple
+                                        style="display: none;">
+                                </div>
+                                <div id="event-photo-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="event-submit-message" class="success-message">
+                        Event created successfully!
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-primary" id="event-submit-btn">
+                            <span class="btn-text">Create Event</span>
+                            <span class="loading-spinner loading-submit"></span>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="hideAllForms()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Add Patent Form -->
+            <div id="patent-form" class="form-section">
+                <h2>💡 Add New Patent</h2>
+                <form id="new-patent-form">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label for="patent-title">Patent Title *</label>
+                                <input type="text" id="patent-title" placeholder="e.g. IoT Based Water Monitor"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="patent-application-no">Application Number *</label>
+                                <input type="text" id="patent-application-no" placeholder="e.g. 202541012345" required>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="patent-filing-date">Filing Date *</label>
+                                    <input type="date" id="patent-filing-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="patent-publication-date">Publication Date</label>
+                                    <input type="date" id="patent-publication-date">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="patent-status">Status *</label>
+                                <select id="patent-status" required>
+                                    <option value="">Select Status</option>
+                                    <option value="filed">Filed</option>
+                                    <option value="published">Published</option>
+                                    <option value="granted">Granted</option>
+                                    <option value="under_review">Under Review</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="form-group">
+                                <label for="patent-inventors">Inventors *</label>
+                                <textarea id="patent-inventors" rows="2" placeholder="List all inventors (one per line)"
+                                    required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="patent-abstract">Abstract *</label>
+                                <textarea id="patent-abstract" rows="4" placeholder="Brief description of the invention"
+                                    required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="patent-document">Patent Document</label>
+                                <div class="file-upload-area" id="patent-doc-area">
+                                    <div class="file-upload-icon">
+                                        <i class="ph ph-file-pdf"></i>
+                                    </div>
+                                    <p>Upload patent document (PDF)</p>
+                                    <input type="file" id="patent-document" accept=".pdf" style="display: none;">
+                                </div>
+                                <div id="patent-doc-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="patent-submit-message" class="success-message">
+                        Patent added successfully!
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-primary" id="patent-submit-btn">
+                            <span class="btn-text">Add Patent</span>
+                            <span class="loading-spinner loading-submit"></span>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="hideAllForms()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Add Achievement Form -->
+            <div id="achievement-form" class="form-section">
+                <h2>🏆 Add Personal Achievement</h2>
+                <form id="new-achievement-form">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label for="personal-ach-title">Achievement Title *</label>
+                                <input type="text" id="personal-ach-title" placeholder="e.g. Best Researcher Award"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="personal-ach-type">Type *</label>
+                                <select id="personal-ach-type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="award">Award/Recognition</option>
+                                    <option value="publication">Publication</option>
+                                    <option value="research">Research Grant</option>
+                                    <option value="presentation">Presentation</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="personal-ach-date">Date *</label>
+                                <input type="date" id="personal-ach-date" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="personal-ach-level">Level *</label>
+                                <select id="personal-ach-level" required>
+                                    <option value="">Select Level</option>
+                                    <option value="institutional">Institutional</option>
+                                    <option value="regional">Regional</option>
+                                    <option value="state">State</option>
+                                    <option value="national">National</option>
+                                    <option value="international">International</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="form-group">
+                                <label for="personal-ach-description">Description *</label>
+                                <textarea id="personal-ach-description" rows="4"
+                                    placeholder="Describe your achievement..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="personal-ach-organization">Organization/Institution</label>
+                                <input type="text" id="personal-ach-organization"
+                                    placeholder="e.g. IEEE, University Name">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Supporting Documents</label>
+                                <div class="file-upload-area" id="ach-doc-area">
+                                    <div class="file-upload-icon">
+                                        <i class="ph ph-cloud-arrow-up"></i>
+                                    </div>
+                                    <p>Upload certificates or documents</p>
+                                    <input type="file" id="ach-documents" accept=".pdf,.jpg,.jpeg,.png" multiple
+                                        style="display: none;">
+                                </div>
+                                <div id="ach-doc-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ach-submit-message" class="success-message">
+                        Achievement added successfully!
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-primary" id="ach-submit-btn">
+                            <span class="btn-text">Add Achievement</span>
+                            <span class="loading-spinner loading-submit"></span>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="hideAllForms()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Managed Events Section -->
+            <div id="managed-events-section">
+                <h2>📅 My Managed Events</h2>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Intro to Robotics</td>
+                                <td>Nov 20, 2025</td>
+                                <td>Workshop</td>
+                                <td><span class="badge badge-approved">Completed</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline" onclick="editEvent('EVT001')">Edit</button>
+                                    <button class="btn btn-sm btn-outline" onclick="viewEvent('EVT001')">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>AI in Healthcare</td>
+                                <td>Dec 15, 2025</td>
+                                <td>Seminar</td>
+                                <td><span class="badge badge-pending">Upcoming</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline" onclick="editEvent('EVT002')">Edit</button>
+                                    <button class="btn btn-sm btn-outline" onclick="viewEvent('EVT002')">View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Startup Pitch Night</td>
+                                <td>Jan 10, 2026</td>
+                                <td>Competition</td>
+                                <td><span class="badge badge-pending">Planned</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline" onclick="editEvent('EVT003')">Edit</button>
+                                    <button class="btn btn-sm btn-outline" onclick="viewEvent('EVT003')">View</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div id="event-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEventModal()">&times;</span>
+            <div id="modal-event-content">
+                <!-- Event details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer section bg-dark">
+        <div class="container">
+            <div class="grid-3" style="margin-bottom: 2rem;">
+                <div class="footer-brand">
+                    <img src="/static/assets/hive_logo.png" alt="HIVE Logo" style="height: 50px; margin-bottom: 1rem;">
+                    <h3>HIVE.</h3>
+                    <p style="opacity: 0.8;">Fostering innovation and entrepreneurship for the future.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="achievements.html">Achievements</a></li>
+                        <li><a href="faculty_dashboard.html">Faculty Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-social">
+                    <h4>Connect</h4>
+                    <div style="display: flex; gap: 1rem; font-size: 1.5rem;">
+                        <a href="#" aria-label="LinkedIn"><i class="ph ph-linkedin-logo"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom text-center"
+                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                <p>&copy; 2025 HIVE Innovation Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+    <script>
+        // Faculty data (will be populated from Google Sheets)
+        let facultyData = {};
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function () {
+            loadFacultyData();
+            setupEventListeners();
+        });
+
+        // Load faculty data from Google Sheets (simulated)
+        function loadFacultyData() {
+            // Simulate API call to Google Sheets
+            setTimeout(() => {
+                // Mock data - replace with actual Google Sheets API call
+                facultyData = {
+                    profile: {
+                        name: 'Prof. Vimal Raj',
+                        department: 'CSE',
+                        role: 'Faculty Coordinator'
+                    },
+                    stats: {
+                        managedEvents: 5,
+                        patentsFiled: 3,
+                        personalAchievements: 8,
+                        studentsGuided: 24
+                    },
+                    events: [
+                        {
+                            id: 'EVT001',
+                            name: 'Intro to Robotics',
+                            date: '2025-11-20',
+                            type: 'workshop',
+                            status: 'completed',
+                            location: 'Lab 3',
+                            description: 'Introduction to robotics concepts and hands-on building.',
+                            participants: 45
+                        },
+                        {
+                            id: 'EVT002',
+                            name: 'AI in Healthcare',
+                            date: '2025-12-15',
+                            type: 'seminar',
+                            status: 'upcoming',
+                            location: 'Main Auditorium',
+                            description: 'Exploring applications of AI in healthcare sector.',
+                            participants: 0
+                        }
+                    ]
+                };
+
+                // Display faculty data
+                displayFacultyData();
+            }, 1000);
+        }
+
+        // Display faculty data
+        function displayFacultyData() {
+            // Update stats
+            document.getElementById('managed-events').textContent = facultyData.stats.managedEvents;
+            document.getElementById('patents-filed').textContent = facultyData.stats.patentsFiled;
+            document.getElementById('personal-achievements').textContent = facultyData.stats.personalAchievements;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // File upload areas
+            setupFileUpload('event-photo-area', 'event-photos', 'event-photo-preview');
+            setupFileUpload('patent-doc-area', 'patent-document', 'patent-doc-preview');
+            setupFileUpload('ach-doc-area', 'ach-documents', 'ach-doc-preview');
+
+            // Form submissions
+            document.getElementById('new-event-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitEvent(this);
+            });
+
+            document.getElementById('new-patent-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitPatent(this);
+            });
+
+            document.getElementById('new-achievement-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitAchievement(this);
+            });
+
+            // Close modals when clicking outside
+            window.addEventListener('click', function (event) {
+                const modal = document.getElementById('event-modal');
+                if (event.target === modal) {
+                    closeEventModal();
+                }
+            });
+
+            // Close modals with Escape key
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeEventModal();
+                }
+            });
+        }
+
+        // Setup file upload functionality
+        function setupFileUpload(dropAreaId, inputId, previewId) {
+            const dropArea = document.getElementById(dropAreaId);
+            const fileInput = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+
+            dropArea.addEventListener('click', function () {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', function () {
+                if (this.files && this.files.length > 0) {
+                    preview.innerHTML = '';
+                    for (let i = 0; i < this.files.length; i++) {
+                        const file = this.files[i];
+                        const fileName = file.name;
+                        const fileSize = (file.size / 1024 / 1024).toFixed(2); // MB
+
+                        preview.innerHTML += `
+                            <div style="margin-top: 0.5rem; padding: 0.5rem; background: var(--color-light-gray); border-radius: 4px;">
+                                <p style="margin: 0; font-size: 0.9rem;"><strong>${fileName}</strong> (${fileSize} MB)</p>
+                            </div>
+                        `;
+
+                        // If image, show preview
+                        if (file.type.startsWith('image/')) {
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                preview.innerHTML += `
+                                    <img src="${e.target.result}" alt="Preview" class="preview-image">
+                                `;
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    }
+                }
+            });
+
+            // Drag and drop functionality
+            dropArea.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--color-accent)';
+                this.style.backgroundColor = 'rgba(255, 215, 0, 0.1)';
+            });
+
+            dropArea.addEventListener('dragleave', function () {
+                this.style.borderColor = '#ddd';
+                this.style.backgroundColor = 'transparent';
+            });
+
+            dropArea.addEventListener('drop', function (e) {
+                e.preventDefault();
+                this.style.borderColor = '#ddd';
+                this.style.backgroundColor = 'transparent';
+
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    fileInput.files = e.dataTransfer.files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        }
+
+        // Show form
+        function showForm(formType) {
+            hideAllForms();
+            document.getElementById(formType + '-form').classList.add('active');
+            document.getElementById('managed-events-section').style.display = 'none';
+        }
+
+        // Hide all forms
+        function hideAllForms() {
+            document.querySelectorAll('.form-section').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById('managed-events-section').style.display = 'block';
+        }
+
+        // Submit event
+        function submitEvent(form) {
+            const submitBtn = document.getElementById('event-submit-btn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const spinner = submitBtn.querySelector('.loading-spinner');
+            const message = document.getElementById('event-submit-message');
+
+            // Show loading state
+            btnText.classList.add('d-none');
+            spinner.classList.remove('d-none');
+            submitBtn.disabled = true;
+
+            // Simulate API call to Google Sheets
+            setTimeout(() => {
+                // Reset button state
+                btnText.classList.remove('d-none');
+                spinner.classList.add('d-none');
+                submitBtn.disabled = false;
+
+                // Show success message
+                message.style.display = 'block';
+
+                // Reset form
+                form.reset();
+                document.getElementById('event-photo-preview').innerHTML = '';
+
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    message.style.display = 'none';
+                    hideAllForms();
+                }, 3000);
+            }, 2000);
+        }
+
+        // Submit patent
+        function submitPatent(form) {
+            const submitBtn = document.getElementById('patent-submit-btn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const spinner = submitBtn.querySelector('.loading-spinner');
+            const message = document.getElementById('patent-submit-message');
+
+            // Show loading state
+            btnText.classList.add('d-none');
+            spinner.classList.remove('d-none');
+            submitBtn.disabled = true;
+
+            // Simulate API call to Google Sheets
+            setTimeout(() => {
+                // Reset button state
+                btnText.classList.remove('d-none');
+                spinner.classList.add('d-none');
+                submitBtn.disabled = false;
+
+                // Show success message
+                message.style.display = 'block';
+
+                // Reset form
+                form.reset();
+                document.getElementById('patent-doc-preview').innerHTML = '';
+
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    message.style.display = 'none';
+                    hideAllForms();
+                }, 3000);
+            }, 2000);
+        }
+
+        // Submit achievement
+        function submitAchievement(form) {
+            const submitBtn = document.getElementById('ach-submit-btn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const spinner = submitBtn.querySelector('.loading-spinner');
+            const message = document.getElementById('ach-submit-message');
+
+            // Show loading state
+            btnText.classList.add('d-none');
+            spinner.classList.remove('d-none');
+            submitBtn.disabled = true;
+
+            // Simulate API call to Google Sheets
+            setTimeout(() => {
+                // Reset button state
+                btnText.classList.remove('d-none');
+                spinner.classList.add('d-none');
+                submitBtn.disabled = false;
+
+                // Show success message
+                message.style.display = 'block';
+
+                // Reset form
+                form.reset();
+                document.getElementById('ach-doc-preview').innerHTML = '';
+
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    message.style.display = 'none';
+                    hideAllForms();
+                }, 3000);
+            }, 2000);
+        }
+
+        // Edit event
+        function editEvent(id) {
+            alert('Edit functionality would open event form with pre-filled data');
+        }
+
+        // View event
+        function viewEvent(id) {
+            // Find event in facultyData
+            const event = facultyData.events.find(e => e.id === id);
+            if (!event) return;
+
+            const modalContent = document.getElementById('modal-event-content');
+            modalContent.innerHTML = `
+                <h2>${event.name}</h2>
+                <div style="display: flex; gap: 1rem; margin: 1rem 0;">
+                    <span class="badge badge-${event.status === 'completed' ? 'approved' : 'pending'}">
+                        ${event.status.charAt(0).toUpperCase() + event.status.slice(1)}
+                    </span>
+                    <span class="badge badge-secondary">${event.type}</span>
+                </div>
+                
+                <div class="grid-2" style="margin: 1.5rem 0;">
+                    <div>
+                        <h4>Date</h4>
+                        <p>${formatDate(event.date)}</p>
+                    </div>
+                    <div>
+                        <h4>Location</h4>
+                        <p>${event.location || 'Not specified'}</p>
+                    </div>
+                </div>
+                
+                <div style="margin: 1.5rem 0;">
+                    <h3>Description</h3>
+                    <p>${event.description}</p>
+                </div>
+                
+                <div style="margin: 1.5rem 0;">
+                    <h4>Participants</h4>
+                    <p>${event.participants || 0} registered</p>
+                </div>
+            `;
+
+            // Show modal
+            document.getElementById('event-modal').style.display = 'block';
+        }
+
+        // Close event modal
+        function closeEventModal() {
+            document.getElementById('event-modal').style.display = 'none';
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+    </script>
+</body>
+
+</html>

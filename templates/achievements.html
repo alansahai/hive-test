@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Achievements at HIVE - Hub for Innovation & Entrepreneurship">
+    <title>Achievements | HIVE Innovation Hub</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .achievement-filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-select {
+            min-width: 150px;
+        }
+
+        .achievement-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-title-with-count {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .achievement-card {
+            cursor: pointer;
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--color-accent);
+        }
+
+        .achievement-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .achievement-author {
+            font-weight: 500;
+            color: var(--color-primary);
+        }
+
+        .achievement-date {
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+        }
+
+        .no-achievements {
+            text-align: center;
+            padding: 3rem;
+            color: var(--color-text-light);
+        }
+
+        .no-achievements i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--color-accent);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .achievement-modal-content {
+            background-color: var(--color-white);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--color-text-light);
+            background: none;
+            border: none;
+        }
+
+        .close-modal:hover {
+            color: var(--color-primary);
+        }
+
+        .modal-achievement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .modal-achievement-icon {
+            font-size: 3rem;
+            color: var(--color-accent);
+        }
+
+        .modal-achievement-meta {
+            margin: 1rem 0;
+            padding: 1rem 0;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .meta-item {
+            background-color: var(--color-light-gray);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+        }
+
+        .loading-achievements {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner-large {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--color-accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loader">
+        <img src="/static/assets/hive_logo_name.png" alt="Loading...">
+    </div>
+
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <header class="header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo" aria-label="HIVE Home">
+                <img src="/static/assets/hive_logo_name.png" alt="HIVE Logo">
+            </a>
+
+            <nav>
+                <button class="hamburger" aria-label="Open menu" aria-expanded="false">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="events.html" class="nav-link">Events</a></li>
+                    <li><a href="achievements.html" class="nav-link active">Achievements</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                    <li><a href="login.html" class="btn btn-primary">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="section">
+            <div class="container">
+                <div class="text-center mb-4">
+                    <h1>Hall of Fame</h1>
+                    <p>Celebrating the success of our Students and Faculty</p>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="achievement-filter-bar">
+                    <div class="search-box">
+                        <input type="text" id="achievement-search" placeholder="Search achievements..."
+                            style="padding: 0.8rem; border-radius: 50px; border: 1px solid #ddd; width: 100%;">
+                        <i class="ph ph-magnifying-glass"
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--color-text-light);"></i>
+                    </div>
+                    <select id="achievement-type-filter" class="filter-select"
+                        style="padding: 0.8rem; border-radius: 50px; border: 1px solid #ddd;">
+                        <option value="">All Types</option>
+                        <option value="competition">Competition Wins</option>
+                        <option value="publication">Publications</option>
+                        <option value="award">Awards</option>
+                        <option value="innovation">Innovations</option>
+                    </select>
+                    <select id="achievement-level-filter" class="filter-select"
+                        style="padding: 0.8rem; border-radius: 50px; border: 1px solid #ddd;">
+                        <option value="">All Levels</option>
+                        <option value="national">National</option>
+                        <option value="international">International</option>
+                        <option value="regional">Regional</option>
+                        <option value="institutional">Institutional</option>
+                    </select>
+                </div>
+
+                <!-- Loading State -->
+                <div id="achievements-loading" class="loading-achievements">
+                    <div class="loading-spinner-large"></div>
+                    <p>Loading achievements from Google Sheets...</p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tab-nav">
+                    <button class="tab-btn active" onclick="openTab(event, 'students')">Student Achievements</button>
+                    <button class="tab-btn" onclick="openTab(event, 'faculty')">Faculty Achievements</button>
+                    <button class="tab-btn" onclick="openTab(event, 'patents')">Patents</button>
+                </div>
+
+                <!-- Student Achievements -->
+                <div id="students" class="tab-content active">
+                    <div class="achievement-section">
+                        <div class="section-header">
+                            <div class="section-title-with-count">
+                                <h2>Student Achievements</h2>
+                                <span id="student-count" class="badge badge-accent">0</span>
+                            </div>
+                        </div>
+                        <div id="student-achievements-container" class="grid-3">
+                            <!-- Achievements will be loaded dynamically -->
+                            <div class="no-achievements">
+                                <i class="ph ph-trophy"></i>
+                                <h3>No Student Achievements Found</h3>
+                                <p>Check back later for new achievements.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Faculty Achievements -->
+                <div id="faculty" class="tab-content">
+                    <div class="achievement-section">
+                        <div class="section-header">
+                            <div class="section-title-with-count">
+                                <h2>Faculty Achievements</h2>
+                                <span id="faculty-count" class="badge badge-accent">0</span>
+                            </div>
+                        </div>
+                        <div id="faculty-achievements-container" class="grid-3">
+                            <!-- Achievements will be loaded dynamically -->
+                            <div class="no-achievements">
+                                <i class="ph ph-graduation-cap"></i>
+                                <h3>No Faculty Achievements Found</h3>
+                                <p>Check back later for new achievements.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patents -->
+                <div id="patents" class="tab-content">
+                    <div class="achievement-section">
+                        <div class="section-header">
+                            <div class="section-title-with-count">
+                                <h2>Patents</h2>
+                                <span id="patent-count" class="badge badge-accent">0</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="patents-table" class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Application No</th>
+                                        <th>Title</th>
+                                        <th>Inventor</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patents-table-body">
+                                    <!-- Patents will be loaded dynamically -->
+                                    <tr>
+                                        <td colspan="5" class="text-center">
+                                            <div class="no-achievements">
+                                                <i class="ph ph-lightbulb"></i>
+                                                <h3>No Patents Found</h3>
+                                                <p>Check back later for new patents.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Achievement Detail Modal -->
+    <div id="achievement-modal" class="modal">
+        <div class="achievement-modal-content">
+            <button class="close-modal">&times;</button>
+            <div id="modal-achievement-content">
+                <!-- Achievement details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer section bg-dark">
+        <div class="container">
+            <div class="grid-3" style="margin-bottom: 2rem;">
+                <div class="footer-brand">
+                    <img src="/static/assets/hive_logo.png" alt="HIVE Logo" style="height: 50px; margin-bottom: 1rem;">
+                    <h3>HIVE.</h3>
+                    <p style="opacity: 0.8;">Fostering innovation and entrepreneurship for the future.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="achievements.html">Achievements</a></li>
+                    </ul>
+                </div>
+                <div class="footer-social">
+                    <h4>Connect</h4>
+                    <div style="display: flex; gap: 1rem; font-size: 1.5rem;">
+                        <a href="#" aria-label="LinkedIn"><i class="ph ph-linkedin-logo"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom text-center"
+                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                <p>&copy; 2025 HIVE Innovation Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+    <script>
+        // Achievement data structure (will be populated from Google Sheets)
+        let allAchievements = [];
+        let filteredAchievements = {
+            students: [],
+            faculty: [],
+            patents: []
+        };
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function () {
+            loadAchievements();
+            setupEventListeners();
+        });
+
+        // Load achievements from Google Sheets (simulated)
+        function loadAchievements() {
+            // Show loading state
+            document.getElementById('achievements-loading').style.display = 'block';
+
+            // Simulate API call to Google Sheets
+            setTimeout(() => {
+                // Mock data - replace with actual Google Sheets API call
+                allAchievements = {
+                    students: [
+                        {
+                            id: 'ACH001',
+                            type: 'competition',
+                            title: 'Smart India Hackathon',
+                            description: 'Won 1st Prize for their AI-based Agri solution.',
+                            author: 'Team Byte Busters',
+                            teamMembers: ['Raj Kumar', 'Priya Singh', 'Amit Patel'],
+                            level: 'national',
+                            date: '2025-03-15',
+                            category: 'Technology',
+                            award: '1st Prize',
+                            certificateLink: 'https://drive.google.com/cert1.pdf',
+                            photo: '/static/assets/achievement1.jpg',
+                            additionalInfo: 'The solution helps farmers detect crop diseases using AI.'
+                        },
+                        {
+                            id: 'ACH002',
+                            type: 'publication',
+                            title: 'IEEE Paper Competition',
+                            description: 'Secured 2nd place for their research on IoT security.',
+                            author: 'Team Tech Titans',
+                            teamMembers: ['Sneha Reddy', 'Vikram Mehta', 'Anjali Desai'],
+                            level: 'international',
+                            date: '2025-02-20',
+                            category: 'Research',
+                            award: '2nd Place',
+                            certificateLink: 'https://drive.google.com/cert2.pdf',
+                            photo: '/static/assets/achievement2.jpg',
+                            additionalInfo: 'Paper titled "Secure Communication Protocols for IoT Networks"'
+                        },
+                        {
+                            id: 'ACH003',
+                            type: 'award',
+                            title: 'Startup Weekend',
+                            description: 'Won Best Business Model award for EduTech solution.',
+                            author: 'Team Innovators',
+                            teamMembers: ['Karan Shah', 'Neha Gupta', 'Rohan Iyer'],
+                            level: 'regional',
+                            date: '2025-01-10',
+                            category: 'Entrepreneurship',
+                            award: 'Best Business Model',
+                            certificateLink: 'https://drive.google.com/cert3.pdf',
+                            photo: '/static/assets/achievement3.jpg',
+                            additionalInfo: 'Developed an AI-powered personalized learning platform.'
+                        }
+                    ],
+                    faculty: [
+                        {
+                            id: 'FAC001',
+                            type: 'publication',
+                            title: 'Research Paper',
+                            description: 'Published in IEEE Transactions on Cloud Computing.',
+                            author: 'Dr. Alan Grant',
+                            department: 'Computer Science',
+                            level: 'international',
+                            date: '2025-04-05',
+                            category: 'Cloud Computing',
+                            award: 'Publication',
+                            certificateLink: 'https://drive.google.com/fac_cert1.pdf',
+                            photo: '/static/assets/faculty_achievement1.jpg',
+                            additionalInfo: 'Paper on secure cloud storage mechanisms.'
+                        },
+                        {
+                            id: 'FAC002',
+                            type: 'award',
+                            title: 'Teaching Excellence Award',
+                            description: 'Awarded for outstanding contribution to computer science education.',
+                            author: 'Prof. Sarah Johnson',
+                            department: 'Computer Science',
+                            level: 'institutional',
+                            date: '2025-03-22',
+                            category: 'Education',
+                            award: 'Teaching Excellence',
+                            certificateLink: 'https://drive.google.com/fac_cert2.pdf',
+                            photo: '/static/assets/faculty_achievement2.jpg',
+                            additionalInfo: 'Recognized for innovative teaching methodologies.'
+                        }
+                    ],
+                    patents: [
+                        {
+                            id: 'PAT001',
+                            applicationNo: '202541012345',
+                            title: 'IoT Based Water Monitor',
+                            inventor: 'Prof. Vimal',
+                            coInventors: ['Student A', 'Student B'],
+                            status: 'Published',
+                            filingDate: '2025-01-15',
+                            publicationDate: '2025-04-20',
+                            abstract: 'A system for monitoring water quality using IoT sensors.',
+                            certificateLink: 'https://drive.google.com/patent1.pdf'
+                        },
+                        {
+                            id: 'PAT002',
+                            applicationNo: '202541012346',
+                            title: 'AI-Powered Crop Disease Detection',
+                            inventor: 'Dr. Priya Sharma',
+                            coInventors: ['Research Assistant'],
+                            status: 'Under Review',
+                            filingDate: '2025-02-10',
+                            publicationDate: '',
+                            abstract: 'Machine learning algorithm for early detection of crop diseases.',
+                            certificateLink: 'https://drive.google.com/patent2.pdf'
+                        }
+                    ]
+                };
+
+                // Hide loading state
+                document.getElementById('achievements-loading').style.display = 'none';
+
+                // Display achievements
+                displayAchievements();
+                updateCounts();
+                setupFilters();
+            }, 1500);
+        }
+
+        // Display achievements in their respective containers
+        function displayAchievements(achievementsToShow = null) {
+            const achievementsToDisplay = achievementsToShow || allAchievements;
+
+            // Display student achievements
+            displayStudentAchievements(achievementsToDisplay.students);
+
+            // Display faculty achievements
+            displayFacultyAchievements(achievementsToDisplay.faculty);
+
+            // Display patents
+            displayPatents(achievementsToDisplay.patents);
+        }
+
+        // Display student achievements
+        function displayStudentAchievements(achievements) {
+            const container = document.getElementById('student-achievements-container');
+
+            if (achievements.length === 0) {
+                container.innerHTML = `
+                    <div class="no-achievements">
+                        <i class="ph ph-trophy"></i>
+                        <h3>No Student Achievements Found</h3>
+                        <p>Check back later for new achievements.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = achievements.map(achievement => `
+                <div class="stat-card achievement-card" onclick="showAchievementDetails('student', '${achievement.id}')">
+                    <div class="achievement-icon">
+                        ${getAchievementIcon(achievement.type)}
+                    </div>
+                    <h3>${achievement.title}</h3>
+                    <p><strong>Team:</strong> ${achievement.author}</p>
+                    <p>${achievement.description.substring(0, 100)}${achievement.description.length > 100 ? '...' : ''}</p>
+                    <div class="achievement-meta">
+                        <span class="achievement-author">${achievement.author}</span>
+                        <span class="badge badge-${getLevelBadgeClass(achievement.level)}">${achievement.level.charAt(0).toUpperCase() + achievement.level.slice(1)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display faculty achievements
+        function displayFacultyAchievements(achievements) {
+            const container = document.getElementById('faculty-achievements-container');
+
+            if (achievements.length === 0) {
+                container.innerHTML = `
+                    <div class="no-achievements">
+                        <i class="ph ph-graduation-cap"></i>
+                        <h3>No Faculty Achievements Found</h3>
+                        <p>Check back later for new achievements.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = achievements.map(achievement => `
+                <div class="stat-card achievement-card" onclick="showAchievementDetails('faculty', '${achievement.id}')">
+                    <div class="achievement-icon">
+                        ${getAchievementIcon(achievement.type)}
+                    </div>
+                    <h3>${achievement.title}</h3>
+                    <p><strong>${achievement.author}</strong></p>
+                    <p>${achievement.description.substring(0, 100)}${achievement.description.length > 100 ? '...' : ''}</p>
+                    <div class="achievement-meta">
+                        <span class="achievement-author">${achievement.author}</span>
+                        <span class="badge badge-${getLevelBadgeClass(achievement.level)}">${achievement.level.charAt(0).toUpperCase() + achievement.level.slice(1)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display patents
+        function displayPatents(patents) {
+            const tbody = document.getElementById('patents-table-body');
+
+            if (patents.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            <div class="no-achievements">
+                                <i class="ph ph-lightbulb"></i>
+                                <h3>No Patents Found</h3>
+                                <p>Check back later for new patents.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = patents.map(patent => `
+                <tr onclick="showAchievementDetails('patent', '${patent.id}')" style="cursor: pointer;">
+                    <td>${patent.applicationNo}</td>
+                    <td>${patent.title}</td>
+                    <td>${patent.inventor}</td>
+                    <td><span class="badge badge-${getStatusBadgeClass(patent.status)}">${patent.status}</span></td>
+                    <td>${formatDate(patent.filingDate)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Update achievement counts
+        function updateCounts() {
+            document.getElementById('student-count').textContent = allAchievements.students.length;
+            document.getElementById('faculty-count').textContent = allAchievements.faculty.length;
+            document.getElementById('patent-count').textContent = allAchievements.patents.length;
+        }
+
+        // Show achievement details in modal
+        function showAchievementDetails(type, id) {
+            let achievement;
+
+            switch (type) {
+                case 'student':
+                    achievement = allAchievements.students.find(a => a.id === id);
+                    break;
+                case 'faculty':
+                    achievement = allAchievements.faculty.find(a => a.id === id);
+                    break;
+                case 'patent':
+                    achievement = allAchievements.patents.find(a => a.id === id);
+                    break;
+                default:
+                    return;
+            }
+
+            if (!achievement) return;
+
+            const modalContent = document.getElementById('modal-achievement-content');
+
+            if (type === 'patent') {
+                modalContent.innerHTML = `
+                    <div class="modal-achievement-header">
+                        <div>
+                            <div class="modal-achievement-icon">
+                                <i class="ph ph-lightbulb"></i>
+                            </div>
+                            <h2 style="margin-top: 1rem;">${achievement.title}</h2>
+                            <p style="font-size: 1.2rem; color: var(--color-text-light);">${achievement.inventor}</p>
+                        </div>
+                        <span class="badge badge-${getStatusBadgeClass(achievement.status)}" style="font-size: 1rem;">
+                            ${achievement.status}
+                        </span>
+                    </div>
+                    
+                    <div class="modal-achievement-meta">
+                        <div class="meta-grid">
+                            <div class="meta-item">
+                                <div class="meta-label">Application Number</div>
+                                <div class="meta-value">${achievement.applicationNo}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Filing Date</div>
+                                <div class="meta-value">${formatDate(achievement.filingDate)}</div>
+                            </div>
+                            ${achievement.publicationDate ? `
+                            <div class="meta-item">
+                                <div class="meta-label">Publication Date</div>
+                                <div class="meta-value">${formatDate(achievement.publicationDate)}</div>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 2rem 0;">
+                        <h3>Abstract</h3>
+                        <p>${achievement.abstract}</p>
+                    </div>
+                    
+                    ${achievement.coInventors && achievement.coInventors.length > 0 ? `
+                    <div style="margin: 2rem 0;">
+                        <h3>Co-Inventors</h3>
+                        <p>${achievement.coInventors.join(', ')}</p>
+                    </div>` : ''}
+                    
+                    ${achievement.certificateLink ? `
+                    <div style="margin-top: 2rem;">
+                        <a href="${achievement.certificateLink}" target="_blank" class="btn btn-primary">
+                            <i class="ph ph-file-pdf"></i> View Certificate
+                        </a>
+                    </div>` : ''}
+                `;
+            } else {
+                modalContent.innerHTML = `
+                    <div class="modal-achievement-header">
+                        <div>
+                            <div class="modal-achievement-icon">
+                                ${getAchievementIcon(achievement.type)}
+                            </div>
+                            <h2 style="margin-top: 1rem;">${achievement.title}</h2>
+                            <p style="font-size: 1.2rem; color: var(--color-text-light);">${achievement.author}</p>
+                        </div>
+                        <span class="badge badge-${getLevelBadgeClass(achievement.level)}" style="font-size: 1rem;">
+                            ${achievement.level.charAt(0).toUpperCase() + achievement.level.slice(1)}
+                        </span>
+                    </div>
+                    
+                    <div class="modal-achievement-meta">
+                        <div class="meta-grid">
+                            <div class="meta-item">
+                                <div class="meta-label">Date</div>
+                                <div class="meta-value">${formatDate(achievement.date)}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Category</div>
+                                <div class="meta-value">${achievement.category}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Award</div>
+                                <div class="meta-value">${achievement.award}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 2rem 0;">
+                        <h3>Description</h3>
+                        <p>${achievement.description}</p>
+                    </div>
+                    
+                    ${achievement.additionalInfo ? `
+                    <div style="margin: 2rem 0;">
+                        <h3>Additional Information</h3>
+                        <p>${achievement.additionalInfo}</p>
+                    </div>` : ''}
+                    
+                    ${achievement.teamMembers && achievement.teamMembers.length > 0 ? `
+                    <div style="margin: 2rem 0;">
+                        <h3>Team Members</h3>
+                        <p>${achievement.teamMembers.join(', ')}</p>
+                    </div>` : ''}
+                    
+                    ${achievement.department ? `
+                    <div style="margin: 2rem 0;">
+                        <h3>Department</h3>
+                        <p>${achievement.department}</p>
+                    </div>` : ''}
+                    
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                        ${achievement.certificateLink ? `
+                        <a href="${achievement.certificateLink}" target="_blank" class="btn btn-primary">
+                            <i class="ph ph-file-pdf"></i> View Certificate
+                        </a>` : ''}
+                        ${achievement.photo ? `
+                        <button class="btn btn-outline" onclick="showImageModal('${achievement.photo}')">
+                            <i class="ph ph-image"></i> View Photo
+                        </button>` : ''}
+                    </div>
+                `;
+            }
+
+            // Show modal
+            document.getElementById('achievement-modal').style.display = 'block';
+        }
+
+        // Show image in modal
+        function showImageModal(imageSrc) {
+            const modalContent = document.getElementById('modal-achievement-content');
+            modalContent.innerHTML = `
+                <div style="text-align: center;">
+                    <img src="${imageSrc}" alt="Achievement Photo" style="max-width: 100%; max-height: 70vh; border-radius: var(--border-radius);">
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-primary" onclick="closeAchievementModal()">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Close modal
+        function closeAchievementModal() {
+            document.getElementById('achievement-modal').style.display = 'none';
+        }
+
+        // Get icon based on achievement type
+        function getAchievementIcon(type) {
+            switch (type) {
+                case 'competition': return '<i class="ph ph-trophy"></i>';
+                case 'publication': return '<i class="ph ph-scroll"></i>';
+                case 'award': return '<i class="ph ph-award"></i>';
+                case 'innovation': return '<i class="ph ph-lightbulb"></i>';
+                default: return '<i class="ph ph-trophy"></i>';
+            }
+        }
+
+        // Get badge class based on level
+        function getLevelBadgeClass(level) {
+            switch (level) {
+                case 'national': return 'approved';
+                case 'international': return 'primary';
+                case 'regional': return 'warning';
+                case 'institutional': return 'accent';
+                default: return 'secondary';
+            }
+        }
+
+        // Get badge class based on patent status
+        function getStatusBadgeClass(status) {
+            switch (status.toLowerCase()) {
+                case 'published': return 'approved';
+                case 'under review': return 'pending';
+                case 'rejected': return 'rejected';
+                default: return 'secondary';
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Close modal when clicking X
+            document.querySelector('.close-modal').addEventListener('click', closeAchievementModal);
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function (event) {
+                const modal = document.getElementById('achievement-modal');
+                if (event.target === modal) {
+                    closeAchievementModal();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeAchievementModal();
+                }
+            });
+        }
+
+        // Setup filters
+        function setupFilters() {
+            const searchInput = document.getElementById('achievement-search');
+            const typeFilter = document.getElementById('achievement-type-filter');
+            const levelFilter = document.getElementById('achievement-level-filter');
+
+            function applyFilters() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const type = typeFilter.value;
+                const level = levelFilter.value;
+
+                // Filter student achievements
+                filteredAchievements.students = allAchievements.students.filter(achievement => {
+                    const matchesSearch = !searchTerm ||
+                        achievement.title.toLowerCase().includes(searchTerm) ||
+                        achievement.description.toLowerCase().includes(searchTerm) ||
+                        achievement.author.toLowerCase().includes(searchTerm);
+
+                    const matchesType = !type || achievement.type === type;
+                    const matchesLevel = !level || achievement.level === level;
+
+                    return matchesSearch && matchesType && matchesLevel;
+                });
+
+                // Filter faculty achievements
+                filteredAchievements.faculty = allAchievements.faculty.filter(achievement => {
+                    const matchesSearch = !searchTerm ||
+                        achievement.title.toLowerCase().includes(searchTerm) ||
+                        achievement.description.toLowerCase().includes(searchTerm) ||
+                        achievement.author.toLowerCase().includes(searchTerm);
+
+                    const matchesType = !type || achievement.type === type;
+                    const matchesLevel = !level || achievement.level === level;
+
+                    return matchesSearch && matchesType && matchesLevel;
+                });
+
+                // Filter patents
+                filteredAchievements.patents = allAchievements.patents.filter(patent => {
+                    const matchesSearch = !searchTerm ||
+                        patent.title.toLowerCase().includes(searchTerm) ||
+                        patent.inventor.toLowerCase().includes(searchTerm) ||
+                        patent.applicationNo.includes(searchTerm);
+
+                    const matchesLevel = !level || level === 'national'; // Patents are typically national
+
+                    return matchesSearch && matchesLevel;
+                });
+
+                displayAchievements({
+                    students: filteredAchievements.students,
+                    faculty: filteredAchievements.faculty,
+                    patents: filteredAchievements.patents
+                });
+
+                updateCounts();
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+            typeFilter.addEventListener('change', applyFilters);
+            levelFilter.addEventListener('change', applyFilters);
+        }
+
+        // Tab switching function (enhanced)
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+
+            // Hide all tab contents
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+
+            // Remove active class from buttons
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+
+            // Show current tab and add active class
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).classList.add("active");
+
+            if (evt && evt.currentTarget) {
+                evt.currentTarget.classList.add("active");
+            }
+        }
+
+        // Initialize modal close functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            const closeModalBtn = document.querySelector('.close-modal');
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', closeAchievementModal);
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="HIVE - Hub for Innovation & Entrepreneurship. Empowering students to ideate, prototype, and launch startups.">
+    <title>{% block title %}HIVE | Innovation Hub{% endblock %}</title>
+
+    <link
+        href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap"
+        rel="stylesheet">
+
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div id="loader">
+        <img src="assets/hive_logo_name.png" alt="Loading...">
+    </div>
+    <div class="cursor-dot" data-cursor-dot></div>
+    <div class="cursor-outline" data-cursor-outline></div>
+
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="header">
+        <div class="container nav-container">
+            <a href="{% url 'home' %}" class="logo" aria-label="HIVE Home">
+                <img src="{% static 'assets/hive_logo_name.png' %}" alt="HIVE Logo">
+            </a>
+
+            <nav>
+                <button class="hamburger" aria-label="Open menu" aria-expanded="false">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+                <ul class="nav-menu">
+                    <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+                    <li><a href="{% url 'events' %}" class="nav-link">Events</a></li>
+                    <li><a href="{% url 'achievements' %}" class="nav-link">Achievements</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="btn btn-primary">Login</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" style="padding-top: var(--header-height);">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer section bg-dark">
+        <div class="container">
+            <div class="grid-3" style="margin-bottom: 2rem;">
+                <div class="footer-brand">
+                    <img src="{% static 'assets/hive_logo.png' %}" alt="HIVE Logo"
+                        style="height: 50px; margin-bottom: 1rem;">
+                    <h3>HIVE.</h3>
+                    <p style="opacity: 0.8;">Fostering innovation and entrepreneurship for the future.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'events' %}">Programs</a></li>
+                        <li><a href="{% url 'achievements' %}">Wall of Fame</a></li>
+                    </ul>
+                </div>
+                <div class="footer-social">
+                    <h4>Connect</h4>
+                    <div style="display: flex; gap: 1rem; font-size: 1.5rem;">
+                        <a href="#" aria-label="LinkedIn"><i class="ph ph-linkedin-logo"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="ph ph-instagram-logo"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="ph ph-twitter-logo"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom text-center"
+                style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+                <p>&copy; 2025 HIVE Innovation Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            // YOUR FIREBASE CONFIG HERE 
+        };
+        const app = initializeApp(firebaseConfig);
+        window.auth = getAuth(app); // Make auth global for script.js
+    </script>
+</body>
+
+</html>
