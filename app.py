@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, Response
 import pandas as pd
 import os
 import re
@@ -8,6 +8,33 @@ from googleapiclient.discovery import build
 
 app = Flask(__name__)
 app.secret_key = "hive_secret_key_dev"
+
+# 🟢 NEW DYNAMIC CONFIG ROUTE 🟢
+@app.route('/firebase-config.js')
+def firebase_config_js():
+    # 1. Get Config from Environment (Vercel)
+    firebase_conf_str = os.environ.get("FIREBASE_CONFIG_JSON")
+    
+    # 2. Fallback for Local Dev (Safe to leave empty keys here)
+    default_config = {
+        "apiKey": "YOUR_API_KEY",
+        "authDomain": "YOUR_PROJECT.firebaseapp.com",
+        "projectId": "YOUR_PROJECT_ID",
+        "storageBucket": "YOUR_PROJECT.appspot.com",
+        "messagingSenderId": "YOUR_SENDER_ID",
+        "appId": "YOUR_APP_ID"
+    }
+
+    if firebase_conf_str:
+        config_data = json.loads(firebase_conf_str)
+    else:
+        config_data = default_config
+
+    # 3. Create the JavaScript content
+    js_content = f"window.FIREBASE_CONFIG = {json.dumps(config_data)};"
+    
+    # 4. Return as a proper JavaScript file
+    return Response(js_content, mimetype='application/javascript')
 
 # --- CONFIGURATION ---
 SHEET_SOURCES = [

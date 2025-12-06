@@ -91,80 +91,9 @@
 
     <script src="/static/js/script.js"></script>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    <script src="/firebase-config.js"></script>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyC9ka7GvqYnhS9quLN5FaC9jCFEwb-wiwY",
-            authDomain: "hive-testing-4682a.firebaseapp.com",
-            projectId: "hive-testing-4682a",
-            storageBucket: "hive-testing-4682a.firebasestorage.app",
-            messagingSenderId: "635354355234",
-            appId: "1:635354355234:web:3d53d0506d4a739733dc7b",
-            measurementId: "G-3CMQ41KFQT"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-
-        // --- STUDENT LOGIN ---
-        const sForm = document.getElementById('student-login-form');
-        sForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const regNo = document.getElementById('stu-reg').value.trim();
-            const pass = document.getElementById('stu-pass').value;
-            const errorDiv = document.getElementById('stu-error');
-            const btn = sForm.querySelector('button');
-
-            btn.textContent = "Verifying...";
-            btn.disabled = true;
-            errorDiv.style.display = 'none';
-
-            // Auto-convert RegNo to Fake Email
-            const email = `${regNo}@hive.student`;
-
-            signInWithEmailAndPassword(auth, email, pass)
-                .then((cred) => {
-                    console.log("Student Logged In:", cred.user);
-                    window.location.href = "student_dashboard.html";
-                })
-                .catch((error) => {
-                    console.error("Login Error:", error);
-                    btn.textContent = "Login as Student";
-                    btn.disabled = false;
-                    errorDiv.innerText = "Invalid Register No or Password";
-                    errorDiv.style.display = 'block';
-                });
-        });
-
-        // --- FACULTY LOGIN ---
-        const fForm = document.getElementById('faculty-login-form');
-        fForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const email = document.getElementById('fac-email').value.trim();
-            const pass = document.getElementById('fac-pass').value;
-            const errorDiv = document.getElementById('fac-error');
-            const btn = fForm.querySelector('button');
-
-            btn.textContent = "Verifying...";
-            btn.disabled = true;
-            errorDiv.style.display = 'none';
-
-            signInWithEmailAndPassword(auth, email, pass)
-                .then((cred) => {
-                    console.log("Faculty Logged In:", cred.user);
-                    window.location.href = "faculty_dashboard.html";
-                })
-                .catch((error) => {
-                    console.error("Login Error:", error);
-                    btn.textContent = "Login as Faculty";
-                    btn.disabled = false;
-                    errorDiv.innerText = "Invalid Email or Password";
-                    errorDiv.style.display = 'block';
-                });
-        });
-    </script>
+    <script type="module" src="/static/js/auth.js"></script>
 </body>
 
 </html>
